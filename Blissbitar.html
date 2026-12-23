@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<title>Blissbitar</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+/* Blissbitar: ett eget program, fristående från Blissverktyget (Håkan, 2026-12-22).
+   Ett tangentbord med symboldelar i skärmens nederkant, 12 × 2 rutor à 2 × 2 cm.
+   En ruta står för en hel formfamilj, som "Familj räcker" i Formfamiljer. */
+@font-face{font-family:"Atkinson Hyperlegible Next";font-weight:200 800;font-display:swap;
+  src:url("typsnitt/atkinson-hyperlegible-next-latin.woff2") format("woff2")}
+:root{
+  --cm:1cm;      /* rättas under ⚙ om skärmen inte visar sann centimeter */
+  --ink:#1B1B1D;--dim:#5E5E63;--panel:#fff;--panel-2:#F4F3EF;--bg:#ECEBE6;
+  --accent:#28558C;--accent-soft:#DCE6F2;--on-accent:#fff;--rule:#DAD7CE;--line:#878379;
+}
+@media (prefers-color-scheme:dark){:root{
+  --ink:#ECECEE;--dim:#A6A6AE;--panel:#1F2023;--panel-2:#26282A;--bg:#17181B;
+  --accent:#7FA8DB;--accent-soft:#223146;--on-accent:#17181B;--rule:#33363B;--line:#73777F;color-scheme:dark}}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font-family:"Atkinson Hyperlegible Next",system-ui,sans-serif;line-height:1.35;background:var(--bg);color:var(--ink);
+  display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+button{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:6px 12px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+[hidden]{display:none !important}
+
+/* skrivytan: skärmens övre tredjedel (Håkan, 2026-12-22), som i Bildspel */
+#write{flex:none;height:33.333dvh;min-height:210px;display:grid;grid-template-columns:minmax(180px,28%) minmax(0,1fr) auto;gap:10px;padding:10px 14px}
+#txt{font:inherit;font-size:18px;resize:none;min-height:0;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink)}
+#txt::placeholder{color:var(--dim)}
+#sheet{min-height:0;overflow-y:auto;background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:8px 10px;
+  display:flex;flex-wrap:wrap;align-items:flex-end;align-content:center;justify-content:center;gap:4px var(--gap,20px)}
+#sheet .br{flex-basis:100%;height:0}
+#sheet .hint{color:var(--dim)}
+.w{border-color:transparent;background:transparent;padding:3px var(--padx,6px);display:flex;flex-direction:column;align-items:center;gap:2px;max-width:100%}
+.w svg{display:block;overflow:visible}
+.w .cap{font-size:15px;line-height:1.2;min-height:1.2em}
+.w.guess{border:1px dashed var(--line)}
+.w.skip{opacity:.6}
+.w.punct{margin-left:calc(var(--gap,20px)*-.7)}
+.w[aria-pressed=true]{border-color:var(--accent);background:var(--accent-soft)}
+#tools{display:flex;flex-direction:column;gap:6px;overflow-y:auto}
+#tools button{flex:1 1 0;min-height:36px;max-height:52px;font-size:14px;white-space:nowrap}
+
+#bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:4px 14px 8px}
+h1{font-size:17px}
+#stats{color:var(--dim);font-size:14px;flex:1 1 120px}
+#stats b{color:var(--ink)}
+#bClear{font-size:13.5px;min-height:36px}
+#bClear:disabled{opacity:.5;cursor:default}
+#match{display:flex;gap:3px}
+#match button{font-size:14px;min-height:40px;flex:1}
+#match button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+/* orden */
+/* i stället för en rullningslist: två knappar à 2 × 2 cm, två rader i taget (Håkan, 2026-12-22) */
+#mid{flex:1;min-height:0;display:flex}
+#roll{flex:none;display:flex;flex-direction:column;justify-content:center;gap:8px;padding:0 14px 8px 0}
+#roll .key{flex:0 1 var(--key);min-height:0}
+#roll svg{width:60%;height:60%}
+#words{flex:1;min-width:0;min-height:0;position:relative;scrollbar-width:none;overflow-y:auto;padding:4px 14px 12px;display:grid;gap:8px;
+  grid-template-columns:repeat(auto-fill,minmax(118px,1fr));align-content:start}
+.word{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;min-width:0;min-height:88px;padding:10px 6px 7px;
+  border-color:var(--rule);border-width:2px}
+.word svg{max-width:100%}
+.word .nm{font-size:14.5px;line-height:1.2;overflow-wrap:anywhere;text-align:center}
+.word[aria-pressed=true]{border-color:var(--accent);background:var(--accent-soft)}
+.empty{grid-column:1/-1;color:var(--dim);padding:10px 2px}
+#words::-webkit-scrollbar{display:none}
+
+/* välja symbol eller böjning för ett ord i skrivytan */
+#pick{flex:1;min-height:0;overflow-y:auto;padding:4px 14px 12px}
+#pickHead{display:flex;justify-content:flex-end;margin-bottom:6px}
+#pickHead button{min-height:40px}
+#chooser{display:flex;flex-direction:column;gap:8px}
+#chooser .top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#chooser .word{font-size:18px;font-weight:700;display:inline;min-height:0;padding:0;border:0}
+#chooser .lbl{font-size:13.5px;color:var(--dim)}
+#chooser .row{margin:0;flex-wrap:wrap;gap:6px}
+#chooser .row .sel{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+#chooser .cand{display:inline-flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;min-height:64px}
+#chooser .cap{font-size:12.5px}
+#chooser input{font:inherit;padding:7px 10px;max-width:340px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)}
+#msg{flex:none;font-size:13.5px;color:var(--dim);padding:0 14px 6px}
+#msg:empty{display:none}
+/* tangentbordet: 12 × 2 rutor, varje ruta 2 × 2 cm, inga mellanrum.
+   Är fönstret smalare än 24 cm krymper rutorna så att alla syns */
+:root{--cols:12;--key:min(calc(var(--cm)*2),calc((100vw - 12px)/var(--cols)))}
+#kbWrap{flex:none;display:flex;justify-content:center;padding:8px 0 0;background:var(--panel-2);border-top:1px solid var(--rule)}
+#kb{display:grid;grid-template-columns:repeat(var(--cols),var(--key));grid-auto-rows:var(--key)}
+.key{width:var(--key);height:var(--key);padding:0;border-radius:6px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;
+  overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.key svg{display:block;max-width:82%;max-height:82%}
+.key .t{font-size:calc(var(--key)*.36);font-weight:600;letter-spacing:.02em}
+.key[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.key.fn{background:var(--panel-2)}
+.key.fn .t{font-size:calc(var(--key)*.45)}
+.key.fn:disabled{color:var(--dim);cursor:default;opacity:.55}
+.key{position:relative}
+.key .n{position:absolute;top:4%;right:6%;min-width:1.5em;padding:0 .3em;border-radius:1em;font-size:calc(var(--key)*.2);font-weight:700;line-height:1.5;background:var(--on-accent);color:var(--accent)}
+.key:focus-visible{z-index:1;outline-offset:-1px}
+
+dialog{margin:auto;max-width:min(92vw,430px);border:1px solid var(--line);border-radius:14px;padding:18px 20px;background:var(--panel);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.35)}
+dialog h2{font-size:18px;margin-bottom:10px}
+dialog h3{font-size:15px;margin:16px 0 4px}
+dialog p{font-size:14px;color:var(--dim)}
+.row{display:flex;align-items:center;gap:10px;margin-top:10px}
+.row button{min-width:44px;min-height:40px}
+#ruler{height:14px;width:calc(var(--cm)*5);border:solid var(--ink);border-width:0 2px 2px;margin-top:12px}
+dialog label{display:flex;align-items:center;gap:10px;min-height:40px;font-size:15px}
+dialog input{width:20px;height:20px;accent-color:var(--accent)}
+dialog .sl span{flex:0 0 120px}
+dialog .sl input{flex:1;min-width:0}
+#matchHelp{margin-top:6px}
+#sample{height:92px;display:flex;align-items:center;justify-content:center;overflow:hidden;border:1px solid var(--rule);border-radius:10px;margin:6px 0}
+#sample svg{max-width:96%;max-height:84px}
+#voice{font:inherit;font-size:15px;flex:1;min-width:0;min-height:40px;padding:4px 8px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--ink)}
+#voiceMsg:empty{display:none}
+footer{font-size:11.5px;color:var(--dim);margin-top:16px}
+@media (max-width:640px){
+  :root{--cols:6}
+  #write{height:max(33.333dvh,250px);grid-template-columns:1fr;grid-template-rows:62px minmax(0,1fr) auto;gap:6px;padding:8px 10px}
+  #tools{flex-direction:row}
+  #tools button{padding:4px;font-size:13px}
+}
+</style>
+</head>
+<body>
+<section id="write" aria-label="Skrivyta">
+  <textarea id="txt" aria-label="Text" placeholder="Skriv texten här…" spellcheck="false"></textarea>
+  <div id="sheet" aria-label="Blisstext"></div>
+  <div id="tools">
+    <button id="bSpeak">🔊 Läs upp</button>
+    <button id="bImg">Kopiera bild</button>
+    <button id="bTxt">Kopiera text</button>
+    <button id="bNew">Töm</button>
+    <button id="btnSet" title="Inställningar" aria-label="Inställningar">⚙</button>
+  </div>
+</section>
+<div id="msg" role="status"></div>
+<div id="bar">
+  <h1>Blissbitar</h1>
+  <div id="stats" role="status"></div>
+  <button id="bClear" title="Rensa valda delar (Esc)">✕ Rensa val</button>
+</div>
+<div id="mid">
+  <main id="words" aria-label="Ord"></main>
+  <div id="roll" hidden>
+    <button id="bUp" class="key fn" title="Rulla uppåt två rader" aria-label="Rulla uppåt två rader"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15.5 12 8.5l7 7"/></svg></button>
+    <button id="bDown" class="key fn" title="Rulla nedåt två rader" aria-label="Rulla nedåt två rader"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8.5l7 7 7-7"/></svg></button>
+  </div>
+</div>
+<section id="pick" aria-label="Välj symbol och böjning" hidden>
+  <div id="pickHead"><button id="bDone">Klar</button></div>
+  <div id="chooser"></div>
+</section>
+<div id="kbWrap"><div id="kb" role="group" aria-label="Tangentbord med symboldelar"></div></div>
+
+<dialog id="dlg" aria-labelledby="dlgH">
+  <h2 id="dlgH">Inställningar</h2>
+  <h3>Vilka ord visas</h3>
+  <div id="match" role="group" aria-label="Vilka ord visas">
+    <button data-v="all" title="Ord där alla valda delar finns med">Alla valda</button>
+    <button data-v="only" title="Ord som är byggda bara av de valda delarna">Bara valda</button>
+    <button data-v="any" title="Ord där minst en vald del finns med">Någon vald</button>
+  </div>
+  <p id="matchHelp"></p>
+  <h3>Symbolerna</h3>
+  <div id="sample" aria-hidden="true"></div>
+  <label class="sl"><span>Symbolavstånd</span><input id="optGap" type="range" min="1" max="24" step="1"></label>
+  <label class="sl"><span>Linjetjocklek</span><input id="optPen" type="range" min="15" max="100" step="1"></label>
+  <div class="row"><button id="symReset">Återställ</button></div>
+  <div id="voiceSet">
+  <h3>Talsyntes</h3>
+  <div class="row"><select id="voice" aria-label="Röst"></select><button id="voiceTry">🔊 Prova</button></div>
+  <p id="voiceMsg"></p>
+  <label><input type="checkbox" id="speakPick"> Läs upp ordet när jag klickar på det</label>
+  </div>
+  <h3>Kopiera bild</h3>
+  <label><input type="checkbox" id="imgWord"> Ta med orden under symbolerna när jag kopierar bilden</label>
+  <h3>Rutornas storlek</h3>
+  <p>Mät linjen med en linjal. Ändra tills den är 5 cm. Då är varje ruta 2 × 2 cm på just den här skärmen, om fönstret är minst 24 cm brett.</p>
+  <div id="ruler"></div>
+  <div class="row"><button id="cmLess" aria-label="Kortare linje">−</button><button id="cmMore" aria-label="Längre linje">+</button><button id="cmReset">Återställ</button></div>
+  <h3>Tangentbordet på datorn</h3>
+  <p>A–Z väljer familj, en siffra väljer 123, skiljetecken väljer ,!? och Z väljer ABC. Plustecknet väljer den senaste en gång till. Backsteg tar bort den senaste, Esc rensar valet. Det gäller när du inte står i textrutan.</p>
+  <form method="dialog" class="row" style="justify-content:flex-end"><button>Stäng</button></form>
+  <footer>Blissbitar · ritmotor © AnyCom AB, CC BY 4.0 · Blissymbolics © C.K. Bliss 1949, 1965 · symbolerna © Blissymbolics Communication International (BCI), CC BY-SA 4.0</footer>
+</dialog>
+
+<script src="motor/bliss-shapes.js"></script>
+<script src="motor/bliss-engine.js"></script>
+<script src="motor/bliss-data.js"></script>
+<script src="motor/glosses-sv.js"></script>
+<!-- skrivreglerna, kopior från Blissverktyget (samma som i Bildspel) -->
+<script>function wbLang() { return 'sv'; }</script>
+<script src="skriv/sv-morph.js"></script>
+<script src="skriv/bliss-grammar.js"></script>
+<script src="skriv/bliss-skriv-data.js"></script>
+<script src="skriv/bliss-synonymer.js"></script>
+<script src="skriv/bliss-harledda.js"></script>
+<script src="skriv/bliss-skriv.js"></script>
+<script src="skriv/skriv-glosor.js"></script>
+<script src="skriv/blisstext.js"></script>
+<script src="blissbitar.js"></script>
+</body>
+</html>

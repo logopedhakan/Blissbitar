@@ -1,0 +1,10 @@
+{
+  "about": "The Bliss drawing engine and the BCI-AV symbol data, locked to the approved originals (the same lock as Bliss-glosor: scripts/bliss-motor.lock.json). Changing one of these files needs a new approval: update this lock and run node tools/motorlas.js — both are code-owner files.",
+  "original": "BlissEngine/shell",
+  "approved": "2026-11-02",
+  "files": {
+    "js/engine/bliss-shapes.js": "991559de0de0a1b37ba8e3f942ce8057a46299de148888e8e68943895a7dbd7c",
+    "js/engine/bliss-engine.js": "ed58e7e50d3361ef959464a10f155b877d1cf426d2ca65b20f683496bbc8bcc7",
+    "js/data/bliss-data.js": "89aa2dc13b7b3a902757c7b8f634fa186250e617b14d420362ffe7a8e5af82f1"
+  }
+}
