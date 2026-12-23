@@ -47,12 +47,8 @@ button:hover{border-color:var(--accent)}
 /* Inställningar: högst upp i högra hörnet (Håkan, 2026-12-23) */
 #tools #btnSet{font-size:27px;line-height:1;padding:0 8px}
 
-#bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:4px 14px 8px}
-h1{font-size:17px}
-#stats{color:var(--dim);font-size:14px;flex:1 1 120px}
+#stats{color:var(--dim);font-size:13.5px;line-height:1.2;text-align:center;max-width:var(--key)}
 #stats b{color:var(--ink)}
-#bClear{font-size:13.5px;min-height:36px}
-#bClear:disabled{opacity:.5;cursor:default}
 #match{display:flex;gap:3px}
 #match button{font-size:14px;min-height:40px;flex:1}
 #match button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
@@ -62,7 +58,7 @@ h1{font-size:17px}
 #roll{flex:none;display:flex;flex-direction:column;justify-content:center;gap:8px;padding:0 14px 8px 0}
 #roll .key{flex:0 1 var(--key);min-height:0}
 #roll svg{width:60%;height:60%}
-#words{flex:1;min-width:0;min-height:0;position:relative;scrollbar-width:none;overflow-y:auto;padding:4px 14px 12px;display:grid;gap:8px;
+#words{flex:1;min-width:0;min-height:0;position:relative;scrollbar-width:none;overflow-y:auto;padding:2px 14px 12px;display:grid;gap:8px;
   grid-template-columns:repeat(auto-fill,minmax(118px,1fr));align-content:start}
 .word{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;min-width:0;min-height:88px;padding:10px 6px 7px;
   border-color:var(--rule);border-width:2px}
@@ -88,11 +84,11 @@ h1{font-size:17px}
 #msg{flex:none;font-size:13.5px;color:var(--dim);padding:0 14px 6px}
 #msg:empty{display:none}
 /* tangentbordet: 12 × 2 rutor, varje ruta 2 × 2 cm, inga mellanrum.
-   Peka och Läs upp sitter till vänster och Töm till höger, lika stora som en ruta.
+   Intill, i samma storlek: Peka över Läs upp till vänster, Rensa val över Töm till höger.
    Är fönstret för smalt eller lågt krymper rutorna så att alla syns
-   och minst en rad med ord får plats: 165 px = raden med valen + en ordrad */
-:root{--cols:12;--rows:2;--sides:3;--sidegap:16px;--write:max(33.333dvh,210px);
-  --key:max(28px,min(calc(var(--cm)*2),calc((100vw - 12px - var(--sides)*var(--sidegap))/(var(--cols) + var(--sides))),calc((100dvh - var(--write) - 165px)/var(--rows))))}
+   och minst en rad med ord får plats: 118 px = en ordrad och lite luft */
+:root{--cols:12;--rows:2;--sidegap:4px;--write:max(33.333dvh,210px);
+  --key:max(28px,min(calc(var(--cm)*2),calc((100vw - 12px - 2*var(--sidegap))/(var(--cols) + 2)),calc((100dvh - var(--write) - 118px)/var(--rows))))}
 #kbWrap{flex:none;display:flex;justify-content:center;align-items:center;gap:var(--sidegap);padding:8px 0 0;background:var(--panel-2);border-top:1px solid var(--rule)}
 #kb{display:grid;grid-template-columns:repeat(var(--cols),var(--key));grid-auto-rows:var(--key)}
 .key{width:var(--key);height:var(--key);padding:0;border-radius:6px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;
@@ -100,7 +96,8 @@ h1{font-size:17px}
 .key svg{display:block;max-width:82%;max-height:82%}
 .key .t{font-size:calc(var(--key)*.36);font-weight:600;letter-spacing:.02em}
 .key[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
-#kbLeft{display:flex;gap:var(--sidegap)}
+#kbLeft,#kbRight{flex:none;display:flex;flex-direction:column}
+.key.side:disabled{color:var(--dim);cursor:default;opacity:.55}
 .key.side{flex:none;flex-direction:column;gap:2%}
 .key.side svg{width:54%;height:54%}
 .key.side span{font-size:calc(var(--key)*.19);line-height:1.1;white-space:nowrap}
@@ -130,17 +127,15 @@ dialog .sl input{flex:1;min-width:0}
 #voiceMsg:empty{display:none}
 footer{font-size:11.5px;color:var(--dim);margin-top:16px}
 @media (max-width:640px){
-  :root{--cols:6;--rows:4;--sides:2;--sidegap:6px;--write:max(33.333dvh,250px)}
+  :root{--cols:6;--rows:4;--write:max(33.333dvh,250px)}
   #write{grid-template-columns:1fr;grid-template-rows:62px minmax(0,1fr) auto;gap:6px;padding:8px 10px}
   #tools{flex-direction:row}
   #tools button{padding:4px;font-size:13px}
   #tools #btnSet{position:absolute;top:8px;right:10px;width:50px;height:44px;max-height:none}
   #txt{margin-right:56px}
 }
-@media (max-width:640px){#kbLeft{flex-direction:column}}
 /* pekskärm utan mus: där går det inte att peka utan att trycka */
 @media (any-hover:none){
-  :root{--sides:2}
   #bHover{display:none}
 }
 /* låga fönster (Håkan, 2026-12-23) */
@@ -168,14 +163,10 @@ footer{font-size:11.5px;color:var(--dim);margin-top:16px}
   </div>
 </section>
 <div id="msg" role="status"></div>
-<div id="bar">
-  <h1>Blissbitar</h1>
-  <div id="stats" role="status"></div>
-  <button id="bClear" title="Rensa valda delar (Esc)">✕ Rensa val</button>
-</div>
 <div id="mid">
   <main id="words" aria-label="Ord"></main>
   <div id="roll" hidden>
+    <div id="stats" role="status"></div>
     <button id="bUp" class="key fn" title="Rulla uppåt två rader" aria-label="Rulla uppåt två rader"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15.5 12 8.5l7 7"/></svg></button>
     <button id="bDown" class="key fn" title="Rulla nedåt två rader" aria-label="Rulla nedåt två rader"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8.5l7 7 7-7"/></svg></button>
   </div>
@@ -190,7 +181,10 @@ footer{font-size:11.5px;color:var(--dim);margin-top:16px}
   <button id="bSpeak" class="key side" title="Läs upp texten" aria-label="Läs upp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18.2 6.5a7.8 7.8 0 0 1 0 11"/></svg><span>Läs upp</span></button>
   </div>
   <div id="kb" role="group" aria-label="Tangentbord med symboldelar"></div>
+  <div id="kbRight">
+  <button id="bClear" class="key side" title="Rensa valda delar (Esc)" aria-label="Rensa val"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg><span>Rensa val</span></button>
   <button id="bNew" class="key side" title="Töm skrivytan" aria-label="Töm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 6.5h15M9.5 6.5V4h5v2.5M6.5 6.5 7.5 20h9l1-13.5M10.2 10.2l.3 6.3M13.8 10.2l-.3 6.3"/></svg><span>Töm</span></button>
+  </div>
 </div>
 
 <dialog id="dlg" aria-labelledby="dlgH">
@@ -216,7 +210,7 @@ footer{font-size:11.5px;color:var(--dim);margin-top:16px}
   <h3>Kopiera bild</h3>
   <label><input type="checkbox" id="imgWord"> Ta med orden under symbolerna när jag kopierar bilden</label>
   <h3>Rutornas storlek</h3>
-  <p>Mät linjen med en linjal. Ändra tills den är 5 cm. Då är varje ruta 2 × 2 cm på just den här skärmen, om fönstret är minst 32 cm brett.</p>
+  <p>Mät linjen med en linjal. Ändra tills den är 5 cm. Då är varje ruta 2 × 2 cm på just den här skärmen, om fönstret är minst 29 cm brett.</p>
   <div id="ruler"></div>
   <div class="row"><button id="cmLess" aria-label="Kortare linje">−</button><button id="cmMore" aria-label="Längre linje">+</button><button id="cmReset">Återställ</button></div>
   <h3>Tangentbordet på datorn</h3>

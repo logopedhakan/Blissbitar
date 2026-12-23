@@ -272,7 +272,7 @@ function openWord(i) {
 }
 function renderPick() {
   const w = state.words[open], on = !!w && !w.br;
-  $('pick').hidden = !on; $('mid').hidden = on; $('bar').hidden = on;
+  $('pick').hidden = !on; $('mid').hidden = on;
   if (!on) return;
   const redraw = () => { renderSheet(); save(); };
   BT.renderChooser($('chooser'), state, open, { change: () => { redraw(); renderPick(); }, label: redraw, remove: removeWord });
