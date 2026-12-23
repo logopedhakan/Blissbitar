@@ -86,17 +86,21 @@ h1{font-size:17px}
 #msg{flex:none;font-size:13.5px;color:var(--dim);padding:0 14px 6px}
 #msg:empty{display:none}
 /* tangentbordet: 12 × 2 rutor, varje ruta 2 × 2 cm, inga mellanrum.
-   Är fönstret smalare än 24 cm, eller lågt, krymper rutorna så att alla syns
+   Läs upp och Töm sitter på var sin sida, lika stora som en ruta.
+   Är fönstret för smalt eller lågt krymper rutorna så att alla syns
    och minst en rad med ord får plats: 165 px = raden med valen + en ordrad */
-:root{--cols:12;--rows:2;--write:max(33.333dvh,210px);
-  --key:max(28px,min(calc(var(--cm)*2),calc((100vw - 12px)/var(--cols)),calc((100dvh - var(--write) - 165px)/var(--rows))))}
-#kbWrap{flex:none;display:flex;justify-content:center;padding:8px 0 0;background:var(--panel-2);border-top:1px solid var(--rule)}
+:root{--cols:12;--rows:2;--sidegap:16px;--write:max(33.333dvh,210px);
+  --key:max(28px,min(calc(var(--cm)*2),calc((100vw - 12px - 2*var(--sidegap))/(var(--cols) + 2)),calc((100dvh - var(--write) - 165px)/var(--rows))))}
+#kbWrap{flex:none;display:flex;justify-content:center;align-items:center;gap:var(--sidegap);padding:8px 0 0;background:var(--panel-2);border-top:1px solid var(--rule)}
 #kb{display:grid;grid-template-columns:repeat(var(--cols),var(--key));grid-auto-rows:var(--key)}
 .key{width:var(--key);height:var(--key);padding:0;border-radius:6px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;
   overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 .key svg{display:block;max-width:82%;max-height:82%}
 .key .t{font-size:calc(var(--key)*.36);font-weight:600;letter-spacing:.02em}
 .key[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.key.side{flex:none;flex-direction:column;gap:2%}
+.key.side svg{width:54%;height:54%}
+.key.side span{font-size:calc(var(--key)*.19);line-height:1.1;white-space:nowrap}
 .key.fn{background:var(--panel-2)}
 .key.fn .t{font-size:calc(var(--key)*.45)}
 .key.fn:disabled{color:var(--dim);cursor:default;opacity:.55}
@@ -123,7 +127,7 @@ dialog .sl input{flex:1;min-width:0}
 #voiceMsg:empty{display:none}
 footer{font-size:11.5px;color:var(--dim);margin-top:16px}
 @media (max-width:640px){
-  :root{--cols:6;--rows:4;--write:max(33.333dvh,250px)}
+  :root{--cols:6;--rows:4;--sidegap:6px;--write:max(33.333dvh,250px)}
   #write{grid-template-columns:1fr;grid-template-rows:62px minmax(0,1fr) auto;gap:6px;padding:8px 10px}
   #tools{flex-direction:row}
   #tools button{padding:4px;font-size:13px}
@@ -136,7 +140,7 @@ footer{font-size:11.5px;color:var(--dim);margin-top:16px}
 @media (min-width:641px) and (max-height:520px){
   :root{--write:max(33.333dvh,118px)}
   #write{padding:5px 14px}
-  #tools{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+  #tools{gap:4px}
   #tools button{min-height:32px;padding:2px 8px;font-size:13px}
 }
 </style>
@@ -146,10 +150,8 @@ footer{font-size:11.5px;color:var(--dim);margin-top:16px}
   <textarea id="txt" aria-label="Text" placeholder="Skriv texten här…" spellcheck="false"></textarea>
   <div id="sheet" aria-label="Blisstext"></div>
   <div id="tools">
-    <button id="bSpeak">🔊 Läs upp</button>
     <button id="bImg">Kopiera bild</button>
     <button id="bTxt">Kopiera text</button>
-    <button id="bNew">Töm</button>
     <button id="btnSet" title="Inställningar" aria-label="Inställningar">⚙</button>
   </div>
 </section>
@@ -170,7 +172,11 @@ footer{font-size:11.5px;color:var(--dim);margin-top:16px}
   <div id="pickHead"><button id="bDone">Klar</button></div>
   <div id="chooser"></div>
 </section>
-<div id="kbWrap"><div id="kb" role="group" aria-label="Tangentbord med symboldelar"></div></div>
+<div id="kbWrap">
+  <button id="bSpeak" class="key side" title="Läs upp texten" aria-label="Läs upp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18.2 6.5a7.8 7.8 0 0 1 0 11"/></svg><span>Läs upp</span></button>
+  <div id="kb" role="group" aria-label="Tangentbord med symboldelar"></div>
+  <button id="bNew" class="key side" title="Töm skrivytan" aria-label="Töm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 6.5h15M9.5 6.5V4h5v2.5M6.5 6.5 7.5 20h9l1-13.5M10.2 10.2l.3 6.3M13.8 10.2l-.3 6.3"/></svg><span>Töm</span></button>
+</div>
 
 <dialog id="dlg" aria-labelledby="dlgH">
   <h2 id="dlgH">Inställningar</h2>
@@ -195,7 +201,7 @@ footer{font-size:11.5px;color:var(--dim);margin-top:16px}
   <h3>Kopiera bild</h3>
   <label><input type="checkbox" id="imgWord"> Ta med orden under symbolerna när jag kopierar bilden</label>
   <h3>Rutornas storlek</h3>
-  <p>Mät linjen med en linjal. Ändra tills den är 5 cm. Då är varje ruta 2 × 2 cm på just den här skärmen, om fönstret är minst 24 cm brett.</p>
+  <p>Mät linjen med en linjal. Ändra tills den är 5 cm. Då är varje ruta 2 × 2 cm på just den här skärmen, om fönstret är minst 29 cm brett.</p>
   <div id="ruler"></div>
   <div class="row"><button id="cmLess" aria-label="Kortare linje">−</button><button id="cmMore" aria-label="Längre linje">+</button><button id="cmReset">Återställ</button></div>
   <h3>Tangentbordet på datorn</h3>
