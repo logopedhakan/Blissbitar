@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <title>Blissbitar</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="48x48" href="ikoner/ikon-48.png">
+<link rel="apple-touch-icon" href="ikoner/ikon-180.png">
+<meta name="theme-color" content="#ECEBE6" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#17181B" media="(prefers-color-scheme:dark)">
 <style>
 /* Blissbitar: ett eget program, fristående från Blissverktyget (Håkan, 2026-12-22).
    Ett tangentbord med symboldelar i skärmens nederkant, 12 × 2 rutor à 2 × 2 cm.
@@ -125,6 +130,8 @@ dialog .sl input{flex:1;min-width:0}
 #sample svg{max-width:96%;max-height:84px}
 #voice{font:inherit;font-size:15px;flex:1;min-width:0;min-height:40px;padding:4px 8px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--ink)}
 #voiceMsg:empty{display:none}
+#appMsg{margin-top:6px}
+#appMsg a{color:var(--accent)}
 footer{font-size:11.5px;color:var(--dim);margin-top:16px}
 @media (max-width:640px){
   :root{--cols:6;--rows:4;--write:max(33.333dvh,250px)}
@@ -213,6 +220,9 @@ footer{font-size:11.5px;color:var(--dim);margin-top:16px}
   <p>Mät linjen med en linjal. Ändra tills den är 5 cm. Då är varje ruta 2 × 2 cm på just den här skärmen, om fönstret är minst 29 cm brett.</p>
   <div id="ruler"></div>
   <div class="row"><button id="cmLess" aria-label="Kortare linje">−</button><button id="cmMore" aria-label="Längre linje">+</button><button id="cmReset">Återställ</button></div>
+  <h3>Blissbitar som app</h3>
+  <div class="row" id="appRow" hidden><button id="bApp">⬇ Ladda ner som app</button></div>
+  <p id="appMsg"></p>
   <h3>Tangentbordet på datorn</h3>
   <p>A–Z väljer familj, en siffra väljer 123, skiljetecken väljer ,!? och Z väljer ABC. Plustecknet väljer den senaste en gång till. Backsteg tar bort den senaste, Esc rensar valet. Det gäller när du inte står i textrutan.</p>
   <form method="dialog" class="row" style="justify-content:flex-end"><button>Stäng</button></form>

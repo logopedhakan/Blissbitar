@@ -12,10 +12,15 @@ det också att skriva vanlig text, som visas med blissymboler.
 Öppna `Blissbitar.html` i en webbläsare. Inget behöver installeras.
 Texten och inställningarna sparas i webbläsaren på den egna datorn.
 
+På webbadressen <https://logopedhakan.github.io/Blissbitar/> går det också att
+ladda ner Blissbitar som app, under Inställningar. Appen fungerar även utan nät.
+
 ## Filerna
 
 - `Blissbitar.html`, `blissbitar.js` – programmet
 - `index.html` – webbadressens startsida, skickar vidare till programmet
+- `manifest.webmanifest`, `sw.js`, `ikoner/` – för appen. Nya filer i programmet
+  ska läggas till i listan i `sw.js`
 - `motor/` – ritmotorn och symbolerna. Exakta kopior, ska inte redigeras
   (kontrollsummor i `bliss-motor.lock.json`)
 - `skriv/` – reglerna som gör text till blissymboler, kopior från

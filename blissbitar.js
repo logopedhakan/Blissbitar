@@ -451,6 +451,33 @@ const outside = (ev) => { const r = $('dlg').getBoundingClientRect(); return ev.
 $('dlg').addEventListener('pointerdown', (ev) => { downOutside = outside(ev); });
 $('dlg').onclick = (ev) => { if (downOutside && ev.target === $('dlg')) $('dlg').close(); };
 
+/* ladda ner som app (Håkan, 2026-12-23). Webbläsaren säger till när det går;
+   annars står det här hur man gör i stället. */
+const WEBB = 'https://logopedhakan.github.io/Blissbitar/';
+let appOffer = null, appDone = false;
+function paintApp() {
+  const m = $('appMsg'), ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const isApp = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  $('appRow').hidden = !appOffer;
+  if (isApp) m.textContent = 'Blissbitar är igång som app.';
+  else if (appDone) m.textContent = 'Klart. Blissbitar finns nu bland dina appar.';
+  else if (appOffer) m.textContent = 'Blissbitar får en egen ikon och ett eget fönster, och fungerar även utan nät.';
+  else if (location.protocol === 'file:') m.innerHTML = 'Det går från webbadressen: <a href="' + WEBB + '" target="_blank" rel="noopener">logopedhakan.github.io/Blissbitar</a>. Öppna den och gå till Inställningar där.';
+  else if (ios) m.textContent = 'På iPad och iPhone: tryck på Dela och välj Lägg till på hemskärmen.';
+  else m.textContent = 'Webbläsaren erbjuder inte det just nu. Appen kan redan vara nedladdad: leta efter Blissbitar bland dina appar. Annars går det i Edge och Chrome, från webbläsarens meny.';
+}
+addEventListener('beforeinstallprompt', (ev) => { ev.preventDefault(); appOffer = ev; paintApp(); });
+addEventListener('appinstalled', () => { appOffer = null; appDone = true; paintApp(); });
+$('bApp').onclick = async () => {
+  const o = appOffer; if (!o) return;
+  o.prompt();                                    // webbläsaren frågar själv om lov
+  await o.userChoice.catch(() => {});
+  appOffer = null; paintApp();
+};
+paintApp();
+if ('serviceWorker' in navigator && location.protocol !== 'file:')
+  addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+
 /* 1 cm: webbläsaren räknar 96 punkter per tum, men få skärmar stämmer exakt.
    Användaren mäter linjen under ⚙ och rättar; värdet sparas för skärmen. */
 const CSS_CM = 96 / 2.54;
