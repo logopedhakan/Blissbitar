@@ -315,8 +315,43 @@ function speak(text) {
   const v = sv.find(x => x.voiceURI === want) || sv.find(x => /natural|online/i.test(x.name)) || sv[0];
   if (v) u.voice = v; else $('msg').textContent = 'Ingen svensk röst hittades på datorn. Standardrösten läser.';
   speechSynthesis.speak(u);
+  return u;
 }
-$('bSpeak').onclick = () => { if (canSpeak && speechSynthesis.speaking) speechSynthesis.cancel(); else speak(plainText()); };
+let readingAll = null;                           // hela texten läses just nu
+$('bSpeak').onclick = () => {
+  if (readingAll) { readingAll = null; speechSynthesis.cancel(); return; }
+  const u = speak(plainText());
+  if (!u || !u.text.trim()) return;
+  readingAll = u;
+  u.onend = u.onerror = () => { if (readingAll === u) readingAll = null; };
+};
+
+/* läs upp vid muspekaren (Håkan, 2026-12-23): ord i listan, i skrivytan och bland valen.
+   En kort väntan, så att det inte pratar när musen bara far förbi. */
+let hoverOn = canSpeak && store.get('peka', '0') === '1', hoverEl = null, hoverTimer = 0;
+const paintHover = () => $('bHover').setAttribute('aria-pressed', String(hoverOn));
+$('bHover').hidden = !canSpeak; paintHover();
+$('bHover').onclick = () => {
+  hoverOn = !hoverOn; store.set('peka', hoverOn ? '1' : '0'); paintHover();
+  clearTimeout(hoverTimer);
+  if (!hoverOn && !readingAll) speechSynthesis.cancel();
+};
+function hoverText(el) {
+  if (el.matches('.w')) { const w = state.words[+el.dataset.i]; return w ? w.label || w.token : ''; }
+  // utan svg: där ligger även formatmallar som text
+  return [...el.querySelectorAll('span')].filter(s => !s.closest('svg') && !s.querySelector('svg')).map(s => s.textContent).join(' ') || el.innerText;
+}
+document.addEventListener('pointerover', (ev) => {
+  if (ev.pointerType === 'touch') return;
+  const el = ev.target.closest('#words .word, #sheet .w, #chooser .cand');
+  if (el === hoverEl) return;
+  hoverEl = el; clearTimeout(hoverTimer);
+  if (!hoverOn || !el) return;
+  hoverTimer = setTimeout(() => {
+    const text = hoverText(el).trim();
+    if (el.isConnected && !readingAll && /[\p{L}\p{N}]/u.test(text)) speak(text);
+  }, 250);
+});
 
 /* en rad symboler som SVG, med valt avstånd och vald linjetjocklek. Ett långt ord
    under en smal symbol får ta plats, så att orden aldrig går in i varandra. */
