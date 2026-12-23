@@ -28,7 +28,7 @@ button:hover{border-color:var(--accent)}
 [hidden]{display:none !important}
 
 /* skrivytan: skärmens övre tredjedel (Håkan, 2026-12-22), som i Bildspel */
-#write{flex:none;height:var(--write);display:grid;grid-template-columns:minmax(180px,28%) minmax(0,1fr) auto;gap:10px;padding:10px 14px}
+#write{position:relative;flex:none;height:var(--write);display:grid;grid-template-columns:minmax(180px,28%) minmax(0,1fr) auto;gap:10px;padding:10px 14px}
 #txt{font:inherit;font-size:18px;resize:none;min-height:0;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink)}
 #txt::placeholder{color:var(--dim)}
 #sheet{min-height:0;overflow-y:auto;background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:8px 10px;
@@ -44,6 +44,8 @@ button:hover{border-color:var(--accent)}
 .w[aria-pressed=true]{border-color:var(--accent);background:var(--accent-soft)}
 #tools{display:flex;flex-direction:column;gap:6px;overflow-y:auto}
 #tools button{flex:1 1 0;min-height:33px;padding-block:3px;max-height:52px;font-size:14px;white-space:nowrap}
+/* Inställningar: högst upp i högra hörnet (Håkan, 2026-12-23) */
+#tools #btnSet{font-size:27px;line-height:1;padding:0 8px}
 
 #bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:4px 14px 8px}
 h1{font-size:17px}
@@ -132,6 +134,8 @@ footer{font-size:11.5px;color:var(--dim);margin-top:16px}
   #write{grid-template-columns:1fr;grid-template-rows:62px minmax(0,1fr) auto;gap:6px;padding:8px 10px}
   #tools{flex-direction:row}
   #tools button{padding:4px;font-size:13px}
+  #tools #btnSet{position:absolute;top:8px;right:10px;width:50px;height:44px;max-height:none}
+  #txt{margin-right:56px}
 }
 @media (max-width:640px){#kbLeft{flex-direction:column}}
 /* pekskärm utan mus: där går det inte att peka utan att trycka */
@@ -143,6 +147,7 @@ footer{font-size:11.5px;color:var(--dim);margin-top:16px}
 @media (max-width:640px) and (max-height:640px){
   :root{--cols:8;--rows:3;--write:max(33.333dvh,190px)}
   #write{grid-template-rows:42px minmax(0,1fr) auto;gap:5px;padding:6px 10px}
+  #tools #btnSet{top:6px;height:42px}
 }
 @media (min-width:641px) and (max-height:520px){
   :root{--write:max(33.333dvh,118px)}
@@ -157,9 +162,9 @@ footer{font-size:11.5px;color:var(--dim);margin-top:16px}
   <textarea id="txt" aria-label="Text" placeholder="Skriv texten här…" spellcheck="false"></textarea>
   <div id="sheet" aria-label="Blisstext"></div>
   <div id="tools">
+    <button id="btnSet" title="Inställningar" aria-label="Inställningar">⚙</button>
     <button id="bImg">Kopiera bild</button>
     <button id="bTxt">Kopiera text</button>
-    <button id="btnSet" title="Inställningar" aria-label="Inställningar">⚙</button>
   </div>
 </section>
 <div id="msg" role="status"></div>
